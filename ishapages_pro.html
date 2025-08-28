@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IshaPages — Peer-to-Peer Book Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;         /* slate-900 */
+      --card:#111827;       /* gray-900 */
+      --muted:#94a3b8;      /* slate-400 */
+      --text:#e5e7eb;       /* gray-200 */
+      --accent:#22d3ee;     /* cyan-400 */
+      --accent-2:#14b8a6;   /* teal-500 */
+      --ring:#38bdf8;       /* sky-400 */
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:linear-gradient(120deg,#0b1022,#0f172a);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:blur(10px);
+      background:rgba(15,23,42,.7);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .wrap{max-width:1150px; margin:0 auto; padding:18px 18px;}
+    .brand{display:flex; gap:12px; align-items:center}
+    .brand h1{margin:0; font-size:22px; letter-spacing:.5px;}
+    .tag{font-size:12px; color:var(--muted)}
+    nav{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    nav button{
+      background:transparent; color:var(--text);
+      border:1px solid rgba(255,255,255,.12);
+      padding:8px 12px; border-radius:999px; cursor:pointer;
+    }
+    nav button.active, nav button:hover{border-color:var(--ring); box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+    .grid{display:grid; grid-template-columns:1.5fr .9fr; gap:18px;}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px; padding:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    .searchbar{
+      display:flex; gap:10px; align-items:center; margin-bottom:12px;
+    }
+    .searchbar input, .searchbar select{
+      flex:1; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+      background:#0b1224; color:var(--text); outline:none;
+    }
+    .searchbar input:focus, .searchbar select:focus{border-color:var(--ring); box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+    .books{display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;}
+    @media (max-width:720px){ .books{grid-template-columns:1fr} }
+    .book{
+      display:grid; grid-template-columns:96px 1fr; gap:12px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; padding:12px; background:rgba(255,255,255,.02);
+    }
+    .book img{width:96px; height:130px; object-fit:cover; border-radius:10px; border:1px solid rgba(255,255,255,.12)}
+    .book h3{margin:0 0 6px 0; font-size:16px;}
+    .meta{font-size:12px; color:var(--muted); margin-bottom:8px}
+    .price{font-weight:800}
+    .btn{
+      display:inline-block; padding:8px 12px; border-radius:10px;
+      border:1px solid rgba(255,255,255,.12); color:var(--text); text-decoration:none; cursor:pointer;
+    }
+    .btn.primary{border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+    .btn.ghost:hover{border-color:var(--ring)}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    footer{padding:50px 0; text-align:center; color:var(--muted)}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.02); font-size:12px}
+    .section-title{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0 12px}
+    .hint{font-size:12px; color:var(--muted)}
+    .form-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .form-row > *{width:100%}
+    textarea{min-height:88px; resize:vertical}
+    input, select, textarea{padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:#0b1224; color:var(--text)}
+    input:focus, textarea:focus, select:focus{border-color:var(--ring); box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+    .notice{background:rgba(20,184,166,.12); border:1px solid rgba(20,184,166,.35); padding:10px 12px; border-radius:12px; font-size:13px}
+    .danger{background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.35)}
+    .badge{font-size:11px; padding:3px 6px; border:1px solid rgba(255,255,255,.16); border-radius:6px; color:var(--muted)}
+    .link{color:var(--accent)}
+    .tabs{display:flex; gap:8px; margin:8px 0 14px}
+    .tabs button{padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:transparent; color:var(--text); cursor:pointer}
+    .tabs button.active{border-color:var(--accent)}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="pill">📚 IshaPages <span class="badge">beta</span></div>
+        <div>
+          <h1>IshaPages — Peer‑to‑Peer Book Exchange</h1>
+          <div class="tag">Community-run marketplace for Sadhguru & Isha books • P2P listings • Premium perks • Discussions</div>
+        </div>
+      </div>
+      <nav>
+        <button class="active" data-section="market">Marketplace</button>
+        <button data-section="community">Community</button>
+        <button data-section="premium">Premium</button>
+        <button data-section="about">About</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- MARKETPLACE -->
+    <section id="market" class="grid section">
+      <div class="card">
+        <div class="section-title">
+          <h2>Browse & Buy</h2>
+          <span class="hint">Tip: Use search to filter by title, author, language, or topic.</span>
+        </div>
+        <div class="searchbar">
+          <input id="q" type="search" placeholder="Search books (e.g., Inner Engineering, Karma, English, Tamil, Penguin)…" />
+          <select id="lang">
+            <option value="">All languages</option>
+            <option>English</option>
+            <option>Hindi</option>
+            <option>Tamil</option>
+            <option>Telugu</option>
+          </select>
+          <select id="sort">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="title">Title A→Z</option>
+          </select>
+        </div>
+        <div id="results" class="books"></div>
+      </div>
+
+      <aside class="card">
+        <div class="section-title">
+          <h2>List a Book</h2>
+          <span class="hint">Local-only (saves to your browser). For live submissions, connect a form later.</span>
+        </div>
+        <form id="listForm">
+          <div class="form-row">
+            <input name="title" placeholder="Book title *" required />
+            <input name="author" placeholder="Author (e.g., Sadhguru) *" required />
+          </div>
+          <div class="form-row">
+            <input name="price" type="number" min="0" step="1" placeholder="Price (₹) *" required />
+            <select name="language">
+              <option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option>
+            </select>
+          </div>
+          <input name="image" placeholder="Cover image URL (optional)"/>
+          <textarea name="desc" placeholder="Short description or condition (Like New, Good, Notes inside)…"></textarea>
+          <div class="form-row">
+            <input name="seller" placeholder="Your name (shown to buyers) *" required />
+            <input name="contact" placeholder="Contact (email/phone/link) *" required />
+          </div>
+          <button class="btn primary" type="submit">Add Listing</button>
+          <button class="btn ghost" type="button" id="export">Export My Listings (JSON)</button>
+          <div class="hint" style="margin-top:8px">Privacy: Listings are saved to your device only (LocalStorage). No server required on GitHub Pages.</div>
+        </form>
+        <hr style="border-color: rgba(255,255,255,.08)">
+        <div class="notice">
+          Want a real submission workflow? Replace this with a Google Form or an Airtable form and publish the sheet as JSON to power the marketplace.
+        </div>
+      </aside>
+    </section>
+
+    <!-- COMMUNITY -->
+    <section id="community" class="section hidden">
+      <div class="card">
+        <div class="section-title">
+          <h2>Community Space</h2>
+          <span class="hint">Share reading notes, exchange tips, and request rare editions.</span>
+        </div>
+        <p class="muted">For a static site, the quickest path is to link to a Telegram/Discord channel, or embed a hosted forum (e.g., Disqus) here.</p>
+        <ul>
+          <li>📢 <a class="link" href="#" onclick="alert('Replace with your Telegram link')">Join the Telegram group</a></li>
+          <li>🧠 <a class="link" href="#" onclick="alert('Replace with your Discord link')">Join the Discord server</a></li>
+          <li>📝 <a class="link" href="#" onclick="alert('Replace with Disqus embed')">Embed Disqus for on-page comments</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PREMIUM -->
+    <section id="premium" class="section hidden">
+      <div class="card">
+        <div class="section-title">
+          <h2>Premium Membership</h2>
+          <span class="hint">Support the community and unlock helpful tools.</span>
+        </div>
+        <ul>
+          <li>⚡ Early access to rare/limited listings</li>
+          <li>🔎 Advanced search & saved alerts</li>
+          <li>💬 Private premium-only discussion space</li>
+          <li>🎁 Seasonal offers & community badges</li>
+        </ul>
+        <p class="muted small">Implementation note: on GitHub Pages, payments require a 3rd‑party (Razorpay/Stripe Checkout) and a simple serverless webhook (Cloudflare Workers/Netlify Functions).</p>
+        <button class="btn primary" onclick="alert('Connect a payment link here')">Become Premium</button>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section hidden">
+      <div class="card">
+        <div class="section-title">
+          <h2>About IshaPages</h2>
+        </div>
+        <p>IshaPages is a community‑run, peer‑to‑peer exchange focused on Sadhguru & Isha books. This project is independent and community created. Product information snippets for sample titles are referenced from publicly available product pages on Isha Life to help users recognize editions.</p>
+        <p class="muted small">© 2025 IshaPages – community prototype for educational/demo purposes.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="muted small">Made with ❤️ for readers. | This site runs entirely as a static app on GitHub Pages.</div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Catalogue (seeded with a few well-known titles) ---
+    const seed = [
+      {
+        id:"inner-engineering",
+        title:"Inner Engineering: A Yogi’s Guide to Joy",
+        author:"Sadhguru",
+        language:"English",
+        price:250,
+        img:"https://ishalife.sadhguru.org/media/catalog/product/cache/ff9c6d0316de7fae2ba6c1b02abaf529/i/n/inner-engineering-book-1_1.png",
+        link:"https://ishalife.sadhguru.org/in/inner-engineering-a-yogi-s-guide-to-joy-english-edition",
+        source:"Isha Life (IN)",
+        desc:"New York Times bestseller. A practical path to inner stability through the science of yoga. Publisher: Penguin Ananda. Paperback."
+      },
+      {
+        id:"death-inside-story",
+        title:"Death: An Inside Story",
+        author:"Sadhguru",
+        language:"English",
+        price:300,
+        img:"https://ishalife-uk.sadhguru.org/cdn/shop/files/Death_An_Inside_Story_1024x1024@2x.jpg?v=1720069874",
+        link:"https://ishalife-uk.sadhguru.org/products/death-an-inside-story",
+        source:"Isha Life (UK)",
+        desc:"A profound, practical guide exploring deeper dimensions of death and how to approach it consciously. Publisher: Penguin Ananda (2020)."
+      },
+      {
+        id:"karma",
+        title:"Karma: A Yogi’s Guide to Crafting Your Destiny",
+        author:"Sadhguru",
+        language:"English",
+        price:320,
+        img:"https://ishalife-my.sadhguru.org/cdn/shop/files/karma.jpg?v=1720069784",
+        link:"https://ishalife-my.sadhguru.org/products/karma-a-yogis-guide-to-crafting-your-destiny-hardcover",
+        source:"Isha Life (MY)",
+        desc:"Demystifies karma with practical tools and sutras for living consciously. Publisher: Penguin Ananda (2021)."
+      },
+      {
+        id:"flowers-on-the-path",
+        title:"Flowers on the Path",
+        author:"Sadhguru",
+        language:"English",
+        price:150,
+        img:"https://ishalife.sadhguru.org/media/catalog/product/cache/ff9c6d0316de7fae2ba6c1b02abaf529/f/l/flowers-on-the-path-1.png",
+        link:"https://ishalife.sadhguru.org/in/books",
+        source:"Isha Life (IN)",
+        desc:"Short, insightful pieces from Sadhguru on life, perception and inner growth."
+      }
+    ];
+
+    // Merge with any local listings
+    const localListings = JSON.parse(localStorage.getItem('ishapages_listings')||'[]');
+    let catalogue = [...seed, ...localListings.map((x,i)=>({...x, id: 'user-'+i}))];
+
+    // --- Rendering ---
+    const $results = document.getElementById('results');
+    function render(list){
+      $results.innerHTML = '';
+      if(!list.length){
+        $results.innerHTML = '<div class="muted">No books match your search.</div>';
+        return;
+      }
+      list.forEach(b=>{
+        const el = document.createElement('div');
+        el.className='book';
+        el.innerHTML = `
+          <img src="${b.img||'https://placehold.co/96x130?text=Cover'}" alt="cover">
+          <div>
+            <h3>${b.title}</h3>
+            <div class="meta">${b.author} • <span class="badge">${b.language||'—'}</span> • <span class="price">₹${Number(b.price||0).toLocaleString('en-IN')}</span></div>
+            <p class="small muted">${b.desc||''}</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
+              ${b.link ? `<a class="btn ghost" href="${b.link}" target="_blank" rel="noopener">Details</a>`:''}
+              <button class="btn primary" onclick="alert('On a static site, implement contact-to-buy via WhatsApp/Email. For now, share seller contact in listing.')">Buy Request</button>
+              ${b.seller ? `<span class="pill">Seller: ${b.seller}</span>`:''}
+            </div>
+          </div>
+        `;
+        $results.appendChild(el);
+      });
+    }
+
+    // --- Search/Sort ---
+    const $q = document.getElementById('q');
+    const $lang = document.getElementById('lang');
+    const $sort = document.getElementById('sort');
+
+    function filterAndSort(){
+      const q = ($q.value||'').toLowerCase().trim();
+      const lang = $lang.value;
+      let list = catalogue.filter(b=>{
+        const hay = [b.title,b.author,b.language,b.desc,b.source].join(' ').toLowerCase();
+        const passLang = !lang || (b.language||'').toLowerCase()===lang.toLowerCase();
+        return passLang && hay.includes(q);
+      });
+      switch($sort.value){
+        case 'price-asc': list.sort((a,b)=>(a.price||0)-(b.price||0)); break;
+        case 'price-desc': list.sort((a,b)=>(b.price||0)-(a.price||0)); break;
+        case 'title': list.sort((a,b)=>String(a.title).localeCompare(String(b.title))); break;
+        default: /* relevance naive */ break;
+      }
+      render(list);
+    }
+    $q.addEventListener('input', filterAndSort);
+    $lang.addEventListener('change', filterAndSort);
+    $sort.addEventListener('change', filterAndSort);
+
+    // --- List Form (local only) ---
+    document.getElementById('listForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const record = {
+        title:data.title, author:data.author, language:data.language, price:parseInt(data.price||0,10),
+        img:data.image, desc:data.desc, seller:data.seller, contact:data.contact
+      };
+      const current = JSON.parse(localStorage.getItem('ishapages_listings')||'[]');
+      current.push(record);
+      localStorage.setItem('ishapages_listings', JSON.stringify(current));
+      catalogue = [...seed, ...current.map((x,i)=>({...x, id: 'user-'+i}))];
+      e.target.reset();
+      filterAndSort();
+      alert('Listing saved to your device. (Static demo)');
+    });
+
+    document.getElementById('export').addEventListener('click', ()=>{
+      const current = localStorage.getItem('ishapages_listings')||'[]';
+      const blob = new Blob([current], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ishapages_listings.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // --- Tabs ---
+    const sections = document.querySelectorAll('.section');
+    document.querySelectorAll('nav button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        sections.forEach(s=>s.classList.add('hidden'));
+        document.getElementById(btn.dataset.section).classList.remove('hidden');
+      });
+    });
+
+    // initial
+    render(seed);
+  </script>
+</body>
+</html>
